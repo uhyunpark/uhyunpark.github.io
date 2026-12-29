@@ -4,51 +4,58 @@ import ReactMarkdown from 'react-markdown'
 import { writings, formatDate } from '../lib/writings'
 import personalInterestsData from '../data/interest.json'
 import keywordsData from '../data/keywords.json'
+import activitiesData from '../data/activities.json'
 import othersData from '../data/others.json'
 
 interface OtherWork {
   title: string
   description: string
-  period: string
+  period?: string
 }
 
 const latest = writings.slice(0, 3)
 
+function WorkSection({ title, items }: { title: string; items: OtherWork[] }) {
+  return (
+    <section>
+      <h2 className="text-base font-semibold text-gray-900 mb-3">{title}</h2>
+      <div className="border-t border-gray-100 pt-4 space-y-6">
+        {items.map((work, index) => (
+          <div key={index}>
+            <div className="flex justify-between items-baseline mb-2">
+              <h3 className="text-sm font-medium text-gray-900">{work.title}</h3>
+              <span className="text-xs text-gray-400">{work.period}</span>
+            </div>
+            <div className="text-sm text-gray-600">
+              <ReactMarkdown
+                components={{
+                  a: ({ href, children }) => (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-gray-600 underline underline-offset-2 hover:text-gray-900"
+                    >
+                      {children}
+                    </a>
+                  ),
+                }}
+              >
+                {work.description}
+              </ReactMarkdown>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export default function PersonalPage() {
   return (
     <div className="space-y-16">
-      {/* Other Works Section */}
-      <section>
-        <h2 className="text-base font-semibold text-gray-900 mb-3">Projects</h2>
-        <div className="border-t border-gray-100 pt-4 space-y-6">
-          {(othersData as OtherWork[]).map((work, index) => (
-            <div key={index}>
-              <div className="flex justify-between items-baseline mb-2">
-                <h3 className="text-sm font-medium text-gray-900">{work.title}</h3>
-                <span className="text-xs text-gray-400">{work.period}</span>
-              </div>
-              <div className="text-sm text-gray-600">
-                <ReactMarkdown
-                  components={{
-                    a: ({ href, children }) => (
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-gray-600 underline underline-offset-2 hover:text-gray-900"
-                      >
-                        {children}
-                      </a>
-                    ),
-                  }}
-                >
-                  {work.description}
-                </ReactMarkdown>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <WorkSection title="Projects" items={othersData} />
+      <WorkSection title="Activities" items={activitiesData} />
 
       {/* Writing Section */}
       {latest.length > 0 && (
